@@ -1222,37 +1222,6 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         </div>
     </div>
 
-    <!-- Требования для младших рангов -->
-    <div class="card hidden" id="junior-requirements">
-        <h2>📘 Требования для повышения</h2>
-        <div id="junior-rank-12" class="hidden">
-            <div style="margin-bottom:12px;">
-                <label for="juniorBadgeUrl">🪪 Удостоверение EMS в Мэрии — ссылка на скриншот</label>
-                <input id="juniorBadgeUrl" type="url" placeholder="https://... (ссылка на скриншот)" style="width:100%; margin-top:6px;">
-            </div>
-            <div class="checkbox-group">
-                <input type="checkbox" id="juniorExam12">
-                <label for="juniorExam12" class="label-text">✅ Тест 1→2 сдан</label>
-            </div>
-            <p><a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1482048390119555123/1533141813697708133/1559626986908029009">📝 Открыть тест с 1 на 2 ранг в Discord</a></p>
-        </div>
-        <div id="junior-rank-23" class="hidden">
-            <p>💊 Выдать таблетки в любой больнице: <strong>24 шт.</strong></p>
-            <div class="checkbox-group">
-                <input type="checkbox" id="juniorExam23">
-                <label for="juniorExam23" class="label-text">✅ Тест 2→3 сдан</label>
-            </div>
-            <p><a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1482048390119555123/1533141813697708133/1559626985313935415">📝 Открыть тест с 2 на 3 ранг в Discord</a></p>
-        </div>
-        <div id="junior-rank-34" class="hidden">
-            <p>💊 Выдать таблетки в любой больнице: <strong>72 шт.</strong></p>
-            <div class="checkbox-group">
-                <input type="checkbox" id="juniorDefib">
-                <label for="juniorDefib" class="label-text">✅ Дефибриллятор получен (можно взять в быстрых наборах)</label>
-            </div>
-        </div>
-    </div>
-
     <!-- Действия -->
     <div class="card">
         <h2>📋 Действия</h2>
@@ -1393,10 +1362,6 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         const promo = $('promo');
         const penalty13 = $('penalty13');
         const recertification = $('recertification');
-        const juniorBadgeUrl = $('juniorBadgeUrl');
-        const juniorExam12 = $('juniorExam12');
-        const juniorExam23 = $('juniorExam23');
-        const juniorDefib = $('juniorDefib');
         const vacToPmp = $('vacToPmp');
         const pmpToVac = $('pmpToVac');
         const extra = $('extra');
@@ -1472,10 +1437,6 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 promo: promo.value,
                 penalty13: penalty13.checked,
                 recertification: recertification.checked,
-                juniorBadgeUrl: juniorBadgeUrl.value,
-                juniorExam12: juniorExam12.checked,
-                juniorExam23: juniorExam23.checked,
-                juniorDefib: juniorDefib.checked,
                 vacToPmp: vacToPmp.value,
                 pmpToVac: pmpToVac.value,
                 extra: extra.value,
@@ -1498,10 +1459,6 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             promo.value = (state.promo && NORMS[state.promo]) ? state.promo : '4→5';
             penalty13.checked = state.penalty13 || false;
             recertification.checked = state.recertification || false;
-            juniorBadgeUrl.value = state.juniorBadgeUrl || '';
-            juniorExam12.checked = !!state.juniorExam12;
-            juniorExam23.checked = !!state.juniorExam23;
-            juniorDefib.checked = !!state.juniorDefib;
             vacToPmp.value = state.vacToPmp || 0;
             pmpToVac.value = state.pmpToVac || 0;
             extra.value = state.extra || 0;
@@ -1614,15 +1571,6 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             return promo.value === '1→2' || promo.value === '2→3' || promo.value === '3→4';
         }
 
-        function validEvidenceUrl(value) {
-            try {
-                const url = new URL(value.trim());
-                return url.protocol === 'https:' || url.protocol === 'http:';
-            } catch (error) {
-                return false;
-            }
-        }
-
         function escapeJuniorHtml(value) {
             return String(value).replace(/[&<>"']/g, char => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1711,17 +1659,8 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             if (recertification.checked) failures.push('У вас роль переаттестация. Закройте ее, прежде чем подавать отчет на повышение');
             if (hasError) failures.push('Ошибки в таблице (заявлено меньше, чем не принято)');
             if (isJuniorRank()) {
-                if (promo.value === '1→2') {
-                    if (!validEvidenceUrl(juniorBadgeUrl.value)) failures.push('Не указана корректная ссылка на скриншот удостоверения EMS');
-                    if (!juniorExam12.checked) failures.push('Не сдан тест с 1 на 2 ранг');
-                }
-                if (promo.value === '2→3') {
-                    if (pills < norm.pills) failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
-                    if (!juniorExam23.checked) failures.push('Не сдан тест с 2 на 3 ранг');
-                }
-                if (promo.value === '3→4') {
-                    if (pills < norm.pills) failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
-                    if (!juniorDefib.checked) failures.push('Не получен дефибриллятор');
+                if (pills < norm.pills) {
+                    failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
                 }
                 return failures;
             }
@@ -1811,21 +1750,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 }
             } else if (isJuniorRank()) {
                 html += `<div style="margin-bottom:16px;color:#b3d9ff;font-size:1.2rem;font-weight:500;">📘 Повышение: ${promo.value}</div>`;
-                if (promo.value === '1→2') {
-                    const badgeUrl = juniorBadgeUrl.value.trim();
-                    html += `<div class="report-category"><span class="label">🪪 Удостоверение EMS</span><span class="value">${validEvidenceUrl(badgeUrl) ? '✅ Ссылка указана' : '❌ Нет ссылки'}</span></div>`;
-                    if (validEvidenceUrl(badgeUrl)) {
-                        html += `<div class="report-category"><span class="label">Скриншот удостоверения</span><span class="value"><a href="${escapeJuniorHtml(badgeUrl)}" target="_blank" rel="noopener noreferrer">Открыть скриншот</a></span></div>`;
-                    }
-                    html += `<div class="report-category"><span class="label">📝 Тест 1→2</span><span class="value">${juniorExam12.checked ? '✅ Сдан' : '❌ Не сдан'}</span></div>`;
-                } else {
-                    html += `<div class="report-category"><span class="label">💊 Таблетки</span><span class="value">${pills} / ${norm.pills}</span></div>`;
-                    if (promo.value === '2→3') {
-                        html += `<div class="report-category"><span class="label">📝 Тест 2→3</span><span class="value">${juniorExam23.checked ? '✅ Сдан' : '❌ Не сдан'}</span></div>`;
-                    } else {
-                        html += `<div class="report-category"><span class="label">⚡ Дефибриллятор</span><span class="value">${juniorDefib.checked ? '✅ Получен' : '❌ Не получен'}</span></div>`;
-                    }
-                }
+                html += `<div class="report-category"><span class="label">💊 Таблетки</span><span class="value">${pills}${norm.pills ? ' / ' + norm.pills : ''}</span></div>`;
                 if (verdictOk) {
                     html += `<div class="report-ok">✅ Отчёт одобрен — можно подавать заявление на повышение</div>`;
                 } else if (failures.length > 0) {
@@ -1945,19 +1870,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             } else if (isJuniorRank()) {
                 lines.push(`*** Повышение: *** *${promo.value}*`);
                 lines.push('');
-                if (promo.value === '1→2') {
-                    lines.push(`> Удостоверение EMS (скриншот): ${juniorBadgeUrl.value.trim() || 'ссылка не указана'}`);
-                    lines.push(`> Тест 1→2: ${juniorExam12.checked ? 'Сдан' : 'Не сдан'}`);
-                    lines.push('> Ссылка на тест: https://discord.com/channels/1482048390119555123/1533141813697708133/1559626986908029009');
-                } else {
-                    lines.push(`> Таблетки: ${pills}/${norm.pills}`);
-                    if (promo.value === '2→3') {
-                        lines.push(`> Тест 2→3: ${juniorExam23.checked ? 'Сдан' : 'Не сдан'}`);
-                        lines.push('> Ссылка на тест: https://discord.com/channels/1482048390119555123/1533141813697708133/1559626985313935415');
-                    } else {
-                        lines.push(`> Дефибриллятор: ${juniorDefib.checked ? 'Получен' : 'Не получен'}`);
-                    }
-                }
+                lines.push(`> Таблетки: ${pills}${norm.pills ? '/' + norm.pills : ''}`);
                 lines.push('');
                 if (verdictOk) {
                     lines.push('# ОТЧЁТ ОДОБРЕН #');
@@ -2072,10 +1985,6 @@ lines.push('');
             promo.value = '4→5';
             penalty13.checked = false;
             recertification.checked = false;
-            juniorBadgeUrl.value = '';
-            juniorExam12.checked = false;
-            juniorExam23.checked = false;
-            juniorDefib.checked = false;
             vacToPmp.value = 0;
             pmpToVac.value = 0;
             extra.value = 0;
@@ -2117,14 +2026,16 @@ lines.push('');
             penaltyGroup.style.display = week ? 'none' : '';
             botGroup.style.display = week ? 'none' : '';
 
-            $('junior-requirements').classList.toggle('hidden', !junior);
-            $('junior-rank-12').classList.toggle('hidden', promo.value !== '1→2');
-            $('junior-rank-23').classList.toggle('hidden', promo.value !== '2→3');
-            $('junior-rank-34').classList.toggle('hidden', promo.value !== '3→4');
             $('extra-points-group').classList.toggle('hidden', junior);
             $('body-warning').classList.toggle('hidden', junior);
             $('duty-card').classList.toggle('hidden', junior);
-            $('quick-remarks-group').classList.toggle('hidden', junior);
+            // Для младших рангов показываем только два общих замечания.
+            $('quick-remarks-group').classList.remove('hidden');
+            qsa('#remarkButtons .remark-btn').forEach(btn => {
+                const juniorAllowed = btn.textContent.includes('Скриншоты до повышения') ||
+                    btn.textContent.includes('Без боди-камеры');
+                btn.classList.toggle('hidden', junior && !juniorAllowed);
+            });
             $('replacements-heading').textContent = junior ? '📝 Замечания' : '🔄 Замены';
 
             qsa('#tbl tbody tr').forEach((row, i) => {
@@ -2232,7 +2143,6 @@ lines.push('');
 
             const inputs = [
                 fullname, staticId, seniority, joinDate, penalty13, recertification,
-                juniorBadgeUrl, juniorExam12, juniorExam23, juniorDefib,
                 vacToPmp, pmpToVac, extra, remarks, promoAfterMidnight
             ];
             inputs.forEach(el => {
