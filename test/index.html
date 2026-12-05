@@ -1658,7 +1658,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             rows.forEach((row, i) => {
                 const t = +row.querySelector('.t').value || 0;
                 const r = +row.querySelector('.r').value || 0;
-                if (r > t) hasError = true;
+                if (r > t && (!junior || i === 5)) hasError = true;
                 const accepted = Math.max(0, t - r);
                 // При младших рангах учитываются только таблетки, даже если
                 // в скрытых строках сохранились значения предыдущего отчёта.
@@ -1670,7 +1670,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 if (i === 5) pills += accepted;
                 row.querySelector('.acc').textContent = accepted;
                 row.querySelector('.pts').textContent = pts;
-                row.classList.toggle('error', r > t);
+                row.classList.toggle('error', r > t && counted);
             });
 
             const duty = calcDutyPoints();
@@ -1809,6 +1809,30 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                     failures.forEach(f => { html += `<li>${f}</li>`; });
                     html += `</ul></div>`;
                 }
+            } else if (isJuniorRank()) {
+                html += `<div style="margin-bottom:16px;color:#b3d9ff;font-size:1.2rem;font-weight:500;">📘 Повышение: ${promo.value}</div>`;
+                if (promo.value === '1→2') {
+                    const badgeUrl = juniorBadgeUrl.value.trim();
+                    html += `<div class="report-category"><span class="label">🪪 Удостоверение EMS</span><span class="value">${validEvidenceUrl(badgeUrl) ? '✅ Ссылка указана' : '❌ Нет ссылки'}</span></div>`;
+                    if (validEvidenceUrl(badgeUrl)) {
+                        html += `<div class="report-category"><span class="label">Скриншот удостоверения</span><span class="value"><a href="${escapeJuniorHtml(badgeUrl)}" target="_blank" rel="noopener noreferrer">Открыть скриншот</a></span></div>`;
+                    }
+                    html += `<div class="report-category"><span class="label">📝 Тест 1→2</span><span class="value">${juniorExam12.checked ? '✅ Сдан' : '❌ Не сдан'}</span></div>`;
+                } else {
+                    html += `<div class="report-category"><span class="label">💊 Таблетки</span><span class="value">${pills} / ${norm.pills}</span></div>`;
+                    if (promo.value === '2→3') {
+                        html += `<div class="report-category"><span class="label">📝 Тест 2→3</span><span class="value">${juniorExam23.checked ? '✅ Сдан' : '❌ Не сдан'}</span></div>`;
+                    } else {
+                        html += `<div class="report-category"><span class="label">⚡ Дефибриллятор</span><span class="value">${juniorDefib.checked ? '✅ Получен' : '❌ Не получен'}</span></div>`;
+                    }
+                }
+                if (verdictOk) {
+                    html += `<div class="report-ok">✅ Отчёт одобрен — можно подавать заявление на повышение</div>`;
+                } else if (failures.length > 0) {
+                    html += `<div class="report-errors"><div class="label">❌ Ошибки / недочеты</div><ul>`;
+                    failures.forEach(f => { html += `<li>${escapeJuniorHtml(f)}</li>`; });
+                    html += `</ul></div>`;
+                }
             } else {
                 html +=
                     `<div style="margin-bottom:16px;color:#b3d9ff;font-size:1.2rem;font-weight:500;">📈 Повышение: ${promo.value}</div>`;
@@ -1918,6 +1942,38 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                     lines.push('');
                     failures.forEach(f => lines.push('• ' + f));
                 }
+            } else if (isJuniorRank()) {
+                lines.push(`*** Повышение: *** *${promo.value}*`);
+                lines.push('');
+                if (promo.value === '1→2') {
+                    lines.push(`> Удостоверение EMS (скриншот): ${juniorBadgeUrl.value.trim() || 'ссылка не указана'}`);
+                    lines.push(`> Тест 1→2: ${juniorExam12.checked ? 'Сдан' : 'Не сдан'}`);
+                    lines.push('> Ссылка на тест: https://discord.com/channels/1482048390119555123/1533141813697708133/1559626986908029009');
+                } else {
+                    lines.push(`> Таблетки: ${pills}/${norm.pills}`);
+                    if (promo.value === '2→3') {
+                        lines.push(`> Тест 2→3: ${juniorExam23.checked ? 'Сдан' : 'Не сдан'}`);
+                        lines.push('> Ссылка на тест: https://discord.com/channels/1482048390119555123/1533141813697708133/1559626985313935415');
+                    } else {
+                        lines.push(`> Дефибриллятор: ${juniorDefib.checked ? 'Получен' : 'Не получен'}`);
+                    }
+                }
+                lines.push('');
+                if (verdictOk) {
+                    lines.push('# ОТЧЁТ ОДОБРЕН #');
+                    lines.push('');
+                    const rank = promo.value.split('→')[1] || '';
+                    const link = 'https://discord.com/channels/1482048390119555123/1550132611970764891';
+                    if (promoAfterMidnight.checked) {
+                        lines.push(`*Для повышения на ${rank} ранг заполните заявление после 00:00 на повышение в канале* ${link}`);
+                    } else {
+                        lines.push(`*Для повышения на ${rank} ранг заполните заявление на повышение в канале* ${link}`);
+                    }
+                } else {
+                    lines.push('# ОТЧЁТ ОТКЛОНЁН #');
+                    lines.push('');
+                    failures.forEach(f => lines.push('• ' + f));
+                }
             } else {
                 lines.push(`*** Повышение: *** *${promo.value}*`);
                 lines.push('');
@@ -2016,6 +2072,10 @@ lines.push('');
             promo.value = '4→5';
             penalty13.checked = false;
             recertification.checked = false;
+            juniorBadgeUrl.value = '';
+            juniorExam12.checked = false;
+            juniorExam23.checked = false;
+            juniorDefib.checked = false;
             vacToPmp.value = 0;
             pmpToVac.value = 0;
             extra.value = 0;
@@ -2045,41 +2105,49 @@ lines.push('');
         // ============================================================
         function toggleVisibility() {
             const week = isWeekly();
+            const junior = isJuniorRank();
             const seniorityGroup = $('seniority-group');
             const joinDateGroup = $('join-date-group');
             const penaltyGroup = $('penalty-group');
             const botGroup = $('botNotWorking-group');
             const replGrid = $('replacements-grid');
 
-            if (week) {
-                seniorityGroup.classList.add('hidden');
-                joinDateGroup.classList.remove('hidden');
-            } else {
-                seniorityGroup.classList.add('hidden');
-                joinDateGroup.classList.add('hidden');
-            }
+            seniorityGroup.classList.add('hidden');
+            joinDateGroup.classList.toggle('hidden', !week);
             penaltyGroup.style.display = week ? 'none' : '';
             botGroup.style.display = week ? 'none' : '';
 
+            $('junior-requirements').classList.toggle('hidden', !junior);
+            $('junior-rank-12').classList.toggle('hidden', promo.value !== '1→2');
+            $('junior-rank-23').classList.toggle('hidden', promo.value !== '2→3');
+            $('junior-rank-34').classList.toggle('hidden', promo.value !== '3→4');
+            $('extra-points-group').classList.toggle('hidden', junior);
+            $('body-warning').classList.toggle('hidden', junior);
+            $('duty-card').classList.toggle('hidden', junior);
+            $('quick-remarks-group').classList.toggle('hidden', junior);
+            $('replacements-heading').textContent = junior ? '📝 Замечания' : '🔄 Замены';
+
+            qsa('#tbl tbody tr').forEach((row, i) => {
+                row.classList.toggle('hidden', junior && i !== 5);
+                row.querySelector('.bodi-input').closest('td').classList.toggle('hidden', junior);
+                row.querySelector('.pts').classList.toggle('hidden', junior);
+            });
+            const headers = qsa('#tbl thead th');
+            headers[3].classList.toggle('hidden', junior);
+            headers[5].classList.toggle('hidden', junior);
+
             if (replGrid) {
                 const children = replGrid.children;
-                if (week) {
-                    children[0].style.display = 'none';
-                    children[1].style.display = 'none';
-                } else {
-                    children[0].style.display = '';
-                    children[1].style.display = '';
-                }
+                children[0].style.display = (week || junior) ? 'none' : '';
+                children[1].style.display = (week || junior) ? 'none' : '';
             }
 
             const warnBtn = qsa('.remark-btn').find(b => b.dataset.text.includes('взыскание'));
-            if (warnBtn) {
-                warnBtn.classList.toggle('hidden', !week);
-            }
+            if (warnBtn) warnBtn.classList.toggle('hidden', !week);
 
             if (week) {
                 penalty13.checked = false;
-            recertification.checked = false;
+                recertification.checked = false;
                 vacToPmp.value = 0;
                 pmpToVac.value = 0;
                 promoAfterMidnight.checked = false;
@@ -2164,6 +2232,7 @@ lines.push('');
 
             const inputs = [
                 fullname, staticId, seniority, joinDate, penalty13, recertification,
+                juniorBadgeUrl, juniorExam12, juniorExam23, juniorDefib,
                 vacToPmp, pmpToVac, extra, remarks, promoAfterMidnight
             ];
             inputs.forEach(el => {
