@@ -1343,7 +1343,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             { text: '- В последующих отчетах разделяйте вакцинации сделанные в PB/SH и ELS в разные папки',
                 label: '💉 Разделять вакцинации' },
             { text: '- Скриншоты, сделанные до вашего последнего повышения, в зачет не идут', label: '📸 Скриншоты до повышения' },
-            { text: '- Много ПМП выполнено с выключенной боди-камерой', label: '🎥 Без боди-камеры' },
+            { text: '- Много ПМП выполнено с выключенной боди-камерой', juniorText: '- Много таблеток выдано с выключенной боди-камерой', label: '🎥 Без боди-камеры' },
             { text: '- Когда делаете скриншот вакцины делайте в кабинете, не выходя в коридор', label: '💉 Скриншот вне кабинета' },
             { text: '- У вас есть активное взыскание, при активном взыскании премия не дается', label: '⚠️ WARN (взыскание)' }
         ];
@@ -1533,12 +1533,12 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         function renderRemarkButtons() {
             const container = $('remarkButtons');
             container.innerHTML = REMARK_BUTTONS.map(b => `
-                    <button type="button" class="remark-btn" data-text="${b.text}">${b.label}</button>
+                    <button type="button" class="remark-btn" data-text="${b.text}" data-junior-text="${b.juniorText || ''}">${b.label}</button>
                 `).join('');
 
             container.querySelectorAll('.remark-btn').forEach(btn => {
                 btn.addEventListener('click', function() {
-                    const text = this.dataset.text;
+                    const text = this.dataset.juniorText && isJuniorRank() ? this.dataset.juniorText : this.dataset.text;
                     const lines = remarks.value.split('\n').filter(l => l.trim());
                     const idx = lines.indexOf(text);
                     if (idx === -1) {
@@ -2029,6 +2029,12 @@ lines.push('');
             $('extra-points-group').classList.toggle('hidden', junior);
             $('body-warning').classList.toggle('hidden', junior);
             $('duty-card').classList.toggle('hidden', junior);
+            // При смене ранга сохраняем выбранное замечание в правильной формулировке.
+            const seniorBodyRemark = '- Много ПМП выполнено с выключенной боди-камерой';
+            const juniorBodyRemark = '- Много таблеток выдано с выключенной боди-камерой';
+            const fromRemark = junior ? seniorBodyRemark : juniorBodyRemark;
+            const toRemark = junior ? juniorBodyRemark : seniorBodyRemark;
+            remarks.value = remarks.value.split('\n').map(line => line === fromRemark ? toRemark : line).join('\n');
             // Для младших рангов показываем только два общих замечания.
             $('quick-remarks-group').classList.remove('hidden');
             qsa('#remarkButtons .remark-btn').forEach(btn => {
@@ -2085,7 +2091,8 @@ lines.push('');
 
             const remarksText = remarks.value;
             qsa('.remark-btn').forEach(btn => {
-                btn.classList.toggle('active', remarksText.includes(btn.dataset.text));
+                const text = btn.dataset.juniorText && isJuniorRank() ? btn.dataset.juniorText : btn.dataset.text;
+                btn.classList.toggle('active', remarksText.includes(text));
             });
 
             const result = calcResults();
@@ -2169,7 +2176,8 @@ lines.push('');
 
             remarks.addEventListener('input', () => {
                 qsa('.remark-btn').forEach(btn => {
-                    btn.classList.toggle('active', remarks.value.includes(btn.dataset.text));
+                    const text = btn.dataset.juniorText && isJuniorRank() ? btn.dataset.juniorText : btn.dataset.text;
+                    btn.classList.toggle('active', remarks.value.includes(text));
                 });
                 debounceSave();
                 updateAll();
