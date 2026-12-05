@@ -1199,6 +1199,19 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 <option value="Недельный отчет">Недельный отчет</option>
             </select>
         </div>
+        <!-- Экзамены только для младших рангов 1→2 и 2→3 -->
+        <div id="junior-exam-group" class="hidden" style="margin-top:12px;">
+            <div id="exam-12-group" class="checkbox-group hidden">
+                <input type="checkbox" id="exam12">
+                <label for="exam12" class="label-text">📝 Экзамен</label>
+                <span id="exam12-status" style="margin-left:10px;">Не сдан</span>
+            </div>
+            <div id="exam-23-group" class="checkbox-group hidden">
+                <input type="checkbox" id="exam23">
+                <label for="exam23" class="label-text">📝 Экзамен</label>
+                <span id="exam23-status" style="margin-left:10px;">Не сдан</span>
+            </div>
+        </div>
 <div id="penalty-group" style="margin-top:12px;">
             <b>⚠️ Взыскания:</b>
             <div class="penalty-row">
@@ -1362,6 +1375,8 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         const promo = $('promo');
         const penalty13 = $('penalty13');
         const recertification = $('recertification');
+        const exam12 = $('exam12');
+        const exam23 = $('exam23');
         const vacToPmp = $('vacToPmp');
         const pmpToVac = $('pmpToVac');
         const extra = $('extra');
@@ -1437,6 +1452,8 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 promo: promo.value,
                 penalty13: penalty13.checked,
                 recertification: recertification.checked,
+                exam12: exam12.checked,
+                exam23: exam23.checked,
                 vacToPmp: vacToPmp.value,
                 pmpToVac: pmpToVac.value,
                 extra: extra.value,
@@ -1459,6 +1476,8 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             promo.value = (state.promo && NORMS[state.promo]) ? state.promo : '4→5';
             penalty13.checked = state.penalty13 || false;
             recertification.checked = state.recertification || false;
+            exam12.checked = !!state.exam12;
+            exam23.checked = !!state.exam23;
             vacToPmp.value = state.vacToPmp || 0;
             pmpToVac.value = state.pmpToVac || 0;
             extra.value = state.extra || 0;
@@ -1662,6 +1681,8 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 if (pills < norm.pills) {
                     failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
                 }
+                if (promo.value === '1→2' && !exam12.checked) failures.push('Экзамен не сдан');
+                if (promo.value === '2→3' && !exam23.checked) failures.push('Экзамен не сдан');
                 return failures;
             }
             if (points < norm.points) failures.push(`Недостаточно баллов (минимум ${norm.points})`);
@@ -1751,6 +1772,10 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             } else if (isJuniorRank()) {
                 html += `<div style="margin-bottom:16px;color:#b3d9ff;font-size:1.2rem;font-weight:500;">📘 Повышение: ${promo.value}</div>`;
                 html += `<div class="report-category"><span class="label">💊 Таблетки</span><span class="value">${pills}${norm.pills ? ' / ' + norm.pills : ''}</span></div>`;
+                if (promo.value === '1→2' || promo.value === '2→3') {
+                    const passed = promo.value === '1→2' ? exam12.checked : exam23.checked;
+                    html += `<div class="report-category"><span class="label">📝 Экзамен</span><span class="value">${passed ? 'Сдан' : 'Не сдан'}</span></div>`;
+                }
                 if (verdictOk) {
                     html += `<div class="report-ok">✅ Отчёт одобрен — можно подавать заявление на повышение</div>`;
                 } else if (failures.length > 0) {
@@ -1871,6 +1896,10 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 lines.push(`*** Повышение: *** *${promo.value}*`);
                 lines.push('');
                 lines.push(`> Таблетки: ${pills}${norm.pills ? '/' + norm.pills : ''}`);
+                if (promo.value === '1→2' || promo.value === '2→3') {
+                    const passed = promo.value === '1→2' ? exam12.checked : exam23.checked;
+                    lines.push(`> Экзамен: ${passed ? 'Сдан' : 'Не сдан'}`);
+                }
                 lines.push('');
                 if (verdictOk) {
                     lines.push('# ОТЧЁТ ОДОБРЕН #');
@@ -1985,6 +2014,8 @@ lines.push('');
             promo.value = '4→5';
             penalty13.checked = false;
             recertification.checked = false;
+            exam12.checked = false;
+            exam23.checked = false;
             vacToPmp.value = 0;
             pmpToVac.value = 0;
             extra.value = 0;
@@ -2025,6 +2056,11 @@ lines.push('');
             joinDateGroup.classList.toggle('hidden', !week);
             penaltyGroup.style.display = week ? 'none' : '';
             botGroup.style.display = week ? 'none' : '';
+            $('junior-exam-group').classList.toggle('hidden', promo.value !== '1→2' && promo.value !== '2→3');
+            $('exam-12-group').classList.toggle('hidden', promo.value !== '1→2');
+            $('exam-23-group').classList.toggle('hidden', promo.value !== '2→3');
+            $('exam12-status').textContent = exam12.checked ? 'Сдан' : 'Не сдан';
+            $('exam23-status').textContent = exam23.checked ? 'Сдан' : 'Не сдан';
 
             $('extra-points-group').classList.toggle('hidden', junior);
             $('body-warning').classList.toggle('hidden', junior);
@@ -2075,6 +2111,8 @@ lines.push('');
         //  UPDATE ALL
         // ============================================================
         function updateAll() {
+            $('exam12-status').textContent = exam12.checked ? 'Сдан' : 'Не сдан';
+            $('exam23-status').textContent = exam23.checked ? 'Сдан' : 'Не сдан';
             const totalBodi = getBodiTotal();
             const lines = remarks.value.split('\n').filter(l => l.trim());
             const pattern = /^- Сделано \d+ скриншотов? без боди-камеры.*$/i;
@@ -2150,7 +2188,7 @@ lines.push('');
 
             const inputs = [
                 fullname, staticId, seniority, joinDate, penalty13, recertification,
-                vacToPmp, pmpToVac, extra, remarks, promoAfterMidnight
+                exam12, exam23, vacToPmp, pmpToVac, extra, remarks, promoAfterMidnight
             ];
             inputs.forEach(el => {
                 el.addEventListener('input', () => {
