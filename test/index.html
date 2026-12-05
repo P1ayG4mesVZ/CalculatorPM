@@ -1187,6 +1187,9 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 <input id="joinDate" type="date" value="">
             </div>
             <select id="promo">
+                <option value="1→2">1→2</option>
+                <option value="2→3">2→3</option>
+                <option value="3→4">3→4</option>
                 <option value="4→5" selected="">4→5</option>
                 <option value="5→6">5→6</option>
                 <option value="6→7">6→7</option>
@@ -1219,6 +1222,37 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         </div>
     </div>
 
+    <!-- Требования для младших рангов -->
+    <div class="card hidden" id="junior-requirements">
+        <h2>📘 Требования для повышения</h2>
+        <div id="junior-rank-12" class="hidden">
+            <div style="margin-bottom:12px;">
+                <label for="juniorBadgeUrl">🪪 Удостоверение EMS в Мэрии — ссылка на скриншот</label>
+                <input id="juniorBadgeUrl" type="url" placeholder="https://... (ссылка на скриншот)" style="width:100%; margin-top:6px;">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="juniorExam12">
+                <label for="juniorExam12" class="label-text">✅ Тест 1→2 сдан</label>
+            </div>
+            <p><a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1482048390119555123/1533141813697708133/1559626986908029009">📝 Открыть тест с 1 на 2 ранг в Discord</a></p>
+        </div>
+        <div id="junior-rank-23" class="hidden">
+            <p>💊 Выдать таблетки в любой больнице: <strong>24 шт.</strong></p>
+            <div class="checkbox-group">
+                <input type="checkbox" id="juniorExam23">
+                <label for="juniorExam23" class="label-text">✅ Тест 2→3 сдан</label>
+            </div>
+            <p><a target="_blank" rel="noopener noreferrer" href="https://discord.com/channels/1482048390119555123/1533141813697708133/1559626985313935415">📝 Открыть тест с 2 на 3 ранг в Discord</a></p>
+        </div>
+        <div id="junior-rank-34" class="hidden">
+            <p>💊 Выдать таблетки в любой больнице: <strong>72 шт.</strong></p>
+            <div class="checkbox-group">
+                <input type="checkbox" id="juniorDefib">
+                <label for="juniorDefib" class="label-text">✅ Дефибриллятор получен (можно взять в быстрых наборах)</label>
+            </div>
+        </div>
+    </div>
+
     <!-- Действия -->
     <div class="card">
         <h2>📋 Действия</h2>
@@ -1237,19 +1271,19 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 <tbody id="tableBody"></tbody>
             </table>
         </div>
-        <div style="margin-top:14px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div id="extra-points-group" style="margin-top:14px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
             <label for="extra" style="color:#b3d9ff; font-weight:500;">⭐ Дополнительные баллы:</label>
             <input id="extra" type="number" value="0" min="0" style="width:120px; padding:8px 12px;">
             <span style="color:#8899aa; font-size:0.9rem;">(прибавится к итогу)</span>
         </div>
-        <div style="margin-top:8px; color:#b0cce8; font-size:0.85rem;">
+        <div id="body-warning" style="margin-top:8px; color:#b0cce8; font-size:0.85rem;">
             <i>📌 Если суммарно наберется более 5 скриншотов без боди-камеры, отчет будет отклонен.</i>
         </div>
     </div>
 
     <!-- Замены и замечания -->
     <div class="card">
-        <h2>🔄 Замены</h2>
+        <h2 id="replacements-heading">🔄 Замены</h2>
         <div id="replacements-grid" class="grid">
             <div><label>💉 Вакцины → 🚑 ПМП</label><input id="vacToPmp" type="number" value="0" min="0"></div>
             <div><label>🚑 ПМП → 💉 Вакцины (5 ПМП = 1 вакцина)</label><input id="pmpToVac" type="number" value="0" min="0"></div>
@@ -1260,14 +1294,14 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             <textarea id="remarks" rows="4"></textarea>
         </div>
 
-        <div style="margin-top:8px;">
+        <div id="quick-remarks-group" style="margin-top:8px;">
             <div style="color:#b0cce8; font-size:0.9rem; margin-bottom:6px;">🔖 Быстрые замечания:</div>
             <div class="remark-buttons" id="remarkButtons"></div>
         </div>
     </div>
 
     <!-- ===== НОВЫЙ БЛОК: ДЕЖУРСТВА В БОЛЬНИЦАХ ===== -->
-    <div class="card">
+    <div class="card" id="duty-card">
         <h2>🏥 Дежурства в больницах</h2>
         <div class="grid grid-3" id="dutyGrid">
             <div class="duty-card">
@@ -1322,7 +1356,9 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         ];
 
         const NORMS = {
-            '3→4': { points: 0, pmp: 999, vac: 999 },
+            '1→2': { points: 0, pmp: 0, vac: 0, pills: 0 },
+            '2→3': { points: 0, pmp: 0, vac: 0, pills: 24 },
+            '3→4': { points: 0, pmp: 0, vac: 0, pills: 72 },
             '4→5': { points: 0, pmp: 30, vac: 5 },
             '5→6': { points: 150, pmp: 40, vac: 5 },
             '6→7': { points: 200, pmp: 50, vac: 5 },
@@ -1357,6 +1393,10 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         const promo = $('promo');
         const penalty13 = $('penalty13');
         const recertification = $('recertification');
+        const juniorBadgeUrl = $('juniorBadgeUrl');
+        const juniorExam12 = $('juniorExam12');
+        const juniorExam23 = $('juniorExam23');
+        const juniorDefib = $('juniorDefib');
         const vacToPmp = $('vacToPmp');
         const pmpToVac = $('pmpToVac');
         const extra = $('extra');
@@ -1432,6 +1472,10 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 promo: promo.value,
                 penalty13: penalty13.checked,
                 recertification: recertification.checked,
+                juniorBadgeUrl: juniorBadgeUrl.value,
+                juniorExam12: juniorExam12.checked,
+                juniorExam23: juniorExam23.checked,
+                juniorDefib: juniorDefib.checked,
                 vacToPmp: vacToPmp.value,
                 pmpToVac: pmpToVac.value,
                 extra: extra.value,
@@ -1451,9 +1495,13 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             staticId.value = state.static || '';
             seniority.value = state.seniority || '';
             joinDate.value = state.joinDate || '';
-            promo.value = (state.promo && NORMS[state.promo] && state.promo !== '3→4') ? state.promo : '4→5';
+            promo.value = (state.promo && NORMS[state.promo]) ? state.promo : '4→5';
             penalty13.checked = state.penalty13 || false;
             recertification.checked = state.recertification || false;
+            juniorBadgeUrl.value = state.juniorBadgeUrl || '';
+            juniorExam12.checked = !!state.juniorExam12;
+            juniorExam23.checked = !!state.juniorExam23;
+            juniorDefib.checked = !!state.juniorDefib;
             vacToPmp.value = state.vacToPmp || 0;
             pmpToVac.value = state.pmpToVac || 0;
             extra.value = state.extra || 0;
@@ -1562,7 +1610,27 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             return NORMS[promo.value] || NORMS['4→5'];
         }
 
+        function isJuniorRank() {
+            return promo.value === '1→2' || promo.value === '2→3' || promo.value === '3→4';
+        }
+
+        function validEvidenceUrl(value) {
+            try {
+                const url = new URL(value.trim());
+                return url.protocol === 'https:' || url.protocol === 'http:';
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function escapeJuniorHtml(value) {
+            return String(value).replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
         function getBodiTotal() {
+            if (isJuniorRank()) return 0;
             return qsa('.bodi-input').reduce((sum, inp) => sum + (+inp.value || 0), 0);
         }
 
@@ -1580,6 +1648,7 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
         function calcResults() {
             const rows = qsa('#tbl tbody tr');
             const actions = ACTIONS;
+            const junior = isJuniorRank();
             let points = 0,
                 pmp = 0,
                 vac = 0,
@@ -1591,29 +1660,31 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
                 const r = +row.querySelector('.r').value || 0;
                 if (r > t) hasError = true;
                 const accepted = Math.max(0, t - r);
-                const pts = accepted * actions[i].points;
+                // При младших рангах учитываются только таблетки, даже если
+                // в скрытых строках сохранились значения предыдущего отчёта.
+                const counted = !junior || i === 5;
+                const pts = counted ? accepted * actions[i].points : 0;
                 points += pts;
-                if (i === 0 || i === 1) pmp += accepted;
-                if (i === 3 || i === 4) vac += accepted;
+                if (!junior && (i === 0 || i === 1)) pmp += accepted;
+                if (!junior && (i === 3 || i === 4)) vac += accepted;
                 if (i === 5) pills += accepted;
                 row.querySelector('.acc').textContent = accepted;
                 row.querySelector('.pts').textContent = pts;
                 row.classList.toggle('error', r > t);
             });
 
-            const vp = +vacToPmp.value || 0;
-            const pv = +pmpToVac.value || 0;
-            const vacFromPmp = Math.floor(pv / 5);
-            vac += vacFromPmp;
-            points += vacFromPmp * 3;
-            pmp += vp;
-            points += vp * 2;
-
-            // ---- ДЕЖУРСТВА ----
             const duty = calcDutyPoints();
-            points += duty.total;
-
-            points += +extra.value || 0;
+            if (!junior) {
+                const vp = +vacToPmp.value || 0;
+                const pv = +pmpToVac.value || 0;
+                const vacFromPmp = Math.floor(pv / 5);
+                vac += vacFromPmp;
+                points += vacFromPmp * 3;
+                pmp += vp;
+                points += vp * 2;
+                points += duty.total;
+                points += +extra.value || 0;
+            }
 
             const norm = getNorm();
             return { points, pmp, vac, pills, hasError, norm, totalBodi: getBodiTotal(), duty };
@@ -1639,6 +1710,21 @@ textarea#out{background:#06121e;border:1px solid var(--line);border-radius:11px;
             if (penalty13.checked) failures.push('Имеются активные взыскания');
             if (recertification.checked) failures.push('У вас роль переаттестация. Закройте ее, прежде чем подавать отчет на повышение');
             if (hasError) failures.push('Ошибки в таблице (заявлено меньше, чем не принято)');
+            if (isJuniorRank()) {
+                if (promo.value === '1→2') {
+                    if (!validEvidenceUrl(juniorBadgeUrl.value)) failures.push('Не указана корректная ссылка на скриншот удостоверения EMS');
+                    if (!juniorExam12.checked) failures.push('Не сдан тест с 1 на 2 ранг');
+                }
+                if (promo.value === '2→3') {
+                    if (pills < norm.pills) failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
+                    if (!juniorExam23.checked) failures.push('Не сдан тест с 2 на 3 ранг');
+                }
+                if (promo.value === '3→4') {
+                    if (pills < norm.pills) failures.push(`Недостаточно таблеток (минимум ${norm.pills})`);
+                    if (!juniorDefib.checked) failures.push('Не получен дефибриллятор');
+                }
+                return failures;
+            }
             if (points < norm.points) failures.push(`Недостаточно баллов (минимум ${norm.points})`);
             if (pmp < norm.pmp) failures.push(`Недостаточно ПМП (нужно ${norm.pmp})`);
             if (vac < norm.vac) failures.push(`Недостаточно вакцинаций (нужно ${norm.vac})`);
